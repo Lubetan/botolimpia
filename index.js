@@ -16,11 +16,20 @@ function guardarConversaciones(data) {
   fs.writeFileSync(PATH_CONVERSACIONES, JSON.stringify(data, null, 2));
 }
 
+// Función para enviar mensajes de forma segura
+async function sendSafeMessage(client, to, message) {
+  try {
+    await client.sendText(to, message);
+  } catch (error) {
+    console.error(`Error al enviar mensaje a ${to}:`, error);
+  }
+}
+
 venom.create({
   session: 'botolimpia',
   browserArgs: ['--headless=new']
 }).then((client) => {
-  client.onMessage((message) => {
+  client.onMessage(async (message) => {
     const msg = message.body.toLowerCase();
     const numero = message.from;
 
@@ -33,14 +42,14 @@ venom.create({
     }
 
     if (msg.includes('hola')) {
-      client.sendText(numero, `¡Hola! Gracias por interesarte en nuestro servicio de alquiler de hidrolavadoras y aspiradoras. ¿Qué deseas alquilar? Recodá que este numero no recibe llamadas!
+      await sendSafeMessage(client, numero, `¡Hola! Gracias por interesarte en nuestro servicio de alquiler de hidrolavadoras y aspiradoras. ¿Qué deseas alquilar? Recordá que este número no recibe llamadas.
 1️⃣ Aspiradora industrial de polvo y líquidos
 2️⃣ Hidrolavadora Profesional 
 3️⃣ Hidrolavadora + Aspiradora
 (Respondé solo el número)`);
 
     } else if (msg === '1') {
-      client.sendText(numero, `Valores del alquiler (no incluye costo de envío)
+      await sendSafeMessage(client, numero, `Valores del alquiler (no incluye costo de envío)
 ASPIRADORA DE POLVO Y LÍQUIDO (NO ES LAVATAPIZADO)
 • 1 día: $16.900
 • 2 días: $27.000
@@ -51,7 +60,7 @@ ASPIRADORA DE POLVO Y LÍQUIDO (NO ES LAVATAPIZADO)
 🧑 Escribí "persona" o "representante" para hablar con alguien.`);
 
     } else if (msg === '2') {
-      client.sendText(numero, `Valores del alquiler (no incluye costo de envío)
+      await sendSafeMessage(client, numero, `Valores del alquiler (no incluye costo de envío)
 HIDROLAVADORA PROFESIONAL
 • 1 día: $18.800
 • 2 días: $28.000
@@ -62,7 +71,7 @@ HIDROLAVADORA PROFESIONAL
 🧑 Escribí "persona" o "representante" para hablar con alguien.`);
 
     } else if (msg === '3') {
-      client.sendText(numero, `Combo Aspiradora + Hidrolavadora (no incluye envío)
+      await sendSafeMessage(client, numero, `Combo Aspiradora + Hidrolavadora (no incluye envío)
 • 1 día: $32.000
 • 2 días: $53.500
 • 3 días: $70.000
@@ -72,24 +81,11 @@ HIDROLAVADORA PROFESIONAL
 🧑 Escribí "persona" o "representante" para hablar con alguien.`);
 
     } else if (msg === '4') {
-      client.sendText(numero, `📍 UBICACIÓN:
+      await sendSafeMessage(client, numero, `📍 UBICACIÓN:
 Estamos en Liniers, CABA (sin local a la calle).
 
 🚚 ENVÍOS:
 Hacemos entregas y retiros. El costo depende de tu zona.
 
 📅 HORARIOS:
-Lunes a viernes de 9 a 17 hs. Sábados de 10 a 12 hs.
-
-🧑 Si querés hablar con alguien, escribí "persona" o "representante".`);
-
-    } else if (msg.includes('persona') || msg.includes('representante')) {
-      client.sendText(numero, `🙋‍♀️ Aguarda un momento... en unos minutos serás atendido por un representante.`);
-      conversaciones[numero] = { estado: 'persona' };
-      guardarConversaciones(conversaciones);
-
-    } else {
-      client.sendText(numero, `Disculpá, no entendí tu mensaje. Por favor respondé con un número del 1 al 4 o escribí "persona".`);
-    }
-  });
-});
+Lunes a viernes de 9 a 17 hs. S
